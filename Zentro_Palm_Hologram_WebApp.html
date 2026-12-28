@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050b18">
+<title>Zentro Palm Hologram</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050b18;color:#e8faff;font-family:Arial,sans-serif;overflow:hidden}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:radial-gradient(circle at 50% 50%,#132c46,#050b18)}
+#shade{position:fixed;inset:0;background:linear-gradient(180deg,#020711aa,transparent 24%,transparent 65%,#020711dd);pointer-events:none}
+header{position:fixed;z-index:5;top:12px;left:0;right:0;text-align:center;pointer-events:none}
+header b{font-size:21px;letter-spacing:6px;text-shadow:0 0 15px #53eaff}
+header small{display:block;font-size:9px;letter-spacing:2px;color:#9bbdce;margin-top:4px}
+#hud{position:fixed;z-index:5;top:67px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#a8d9e8}
+.pill{background:#071a2bcc;border:1px solid #4edfff66;border-radius:30px;padding:7px 10px;backdrop-filter:blur(8px)}
+#beam{position:fixed;z-index:2;left:50%;top:57%;width:min(65vw,340px);height:min(42vh,300px);transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity .35s}
+#beam:before{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:80%;height:100%;background:linear-gradient(to top,transparent,#25dfff12 45%,#5eeaff33);clip-path:polygon(44% 100%,56% 100%,100% 0,0 0);filter:blur(5px)}
+#beam:after{content:"";position:absolute;left:50%;bottom:0;width:72%;height:2px;transform:translateX(-50%);background:#80f4ff;box-shadow:0 0 12px #45eaff,0 0 32px #1aaeff}
+#holoWrap{position:fixed;z-index:3;left:50%;top:44%;width:min(62vw,310px);height:min(42vh,270px);transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .45s}
+#holoWrap.visible{opacity:1}
+#product{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 0 9px #7aefff) drop-shadow(0 0 24px #16a9ff88);transform-origin:center;transition:filter .3s}
+#halo{position:absolute;width:115%;height:90%;border:1px solid #68eaff77;border-radius:50%;transform:rotateX(68deg);box-shadow:0 0 15px #21dfff55,inset 0 0 16px #21dfff33;animation:spin 10s linear infinite}
+#halo2{position:absolute;width:128%;height:105%;border:1px dashed #6bdfff55;border-radius:50%;transform:rotateX(68deg) rotateZ(24deg);animation:spin 15s linear infinite reverse}
+@keyframes spin{to{rotate:360deg}}
+#caption{position:fixed;z-index:4;left:0;right:0;top:70%;text-align:center;color:#d9faff;text-shadow:0 0 12px #20bfff;opacity:0;transition:opacity .4s;pointer-events:none}
+#caption strong{display:block;letter-spacing:2px;font-size:13px}#caption span{display:block;font-size:10px;color:#9ec6d7;margin-top:6px}
+#controls{position:fixed;z-index:6;bottom:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+button,.upload{border:1px solid #4edfff88;border-radius:12px;padding:11px 13px;background:#071a2be8;color:#e4fbff;font-size:11px}
+button.primary{background:#07516b;border-color:#77edff}
+input{display:none}.note{position:fixed;z-index:5;bottom:66px;left:12px;right:12px;text-align:center;color:#a1c4d4;font-size:10px;text-shadow:0 1px 4px #000}
+#start{position:fixed;z-index:10;inset:0;background:#050b18ee;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+#start .box{max-width:340px}#start h2{letter-spacing:2px}#start p{font-size:13px;line-height:1.6;color:#a9c7d5}
+#status{font-size:11px;color:#8eeaff;margin:12px}
+</style>
+</head>
+<body>
+<video id="cam" autoplay playsinline muted></video><div id="shade"></div>
+<header><b>ZENTRO</b><small>PALM-ANCHORED HOLOGRAM EXPERIENCE</small></header>
+<div id="hud"><span class="pill" id="gesture">GESTURE: WAITING</span><span class="pill" id="tracking">CAMERA: OFF</span></div>
+<div id="beam"></div>
+<div id="holoWrap"><div id="halo"></div><div id="halo2"></div><img id="product" alt="Your uploaded product"></div>
+<div id="caption"><strong id="pname">YOUR PRODUCT</strong><span id="pdesc">FLOATING PRODUCT HOLOGRAM</span></div>
+<div class="note">হাত খুলুন = Hologram দেখান · মুঠো বন্ধ = ধীরে Hide · Pinch = Zoom · হাত ডানে-বামে = Rotate</div>
+<div id="controls">
+<label class="upload" for="file">UPLOAD PRODUCT PHOTO</label><input id="file" type="file" accept="image/*">
+<button id="camBtn" class="primary">START CAMERA</button><button id="demoBtn">DEMO MODE</button>
+</div>
+<div id="start"><div class="box"><h2>ZENTRO HOLOGRAM</h2><p>নিজের পণ্যের আসল ছবি আপলোড করুন। ক্যামেরা চালু করে খোলা তালুর ওপর পণ্যটিকে ভাসমান হোলোগ্রাম হিসেবে দেখুন।</p><p>ক্যামেরা ব্যবহারের অনুমতি লাগবে। HTTPS ওয়েবসাইটে চালালে Android Chrome-এ কাজ করবে।</p><div id="status">প্রথমে পণ্যের ছবি আপলোড করুন, তারপর Start Camera চাপুন।</div><button class="primary" id="dismiss">CONTINUE</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<script>
+const video=document.getElementById('cam'),img=document.getElementById('product'),wrap=document.getElementById('holoWrap'),beam=document.getElementById('beam'),caption=document.getElementById('caption');
+const gesture=document.getElementById('gesture'),tracking=document.getElementById('tracking');
+let hands=null,camera=null,hasImage=false,visible=false,scale=1,rotation=0,lastX=null,prevPinch=null,hideTimer=null;
+document.getElementById('dismiss').onclick=()=>document.getElementById('start').style.display='none';
+document.getElementById('file').onchange=e=>{const f=e.target.files[0];if(!f)return;img.src=URL.createObjectURL(f);hasImage=true;document.getElementById('pname').textContent=f.name.replace(/\.[^.]+$/,'').slice(0,30).toUpperCase();document.getElementById('pdesc').textContent='YOUR ORIGINAL PRODUCT IMAGE · HOLOGRAM';show(true);document.getElementById('status').textContent='ছবি প্রস্তুত। এখন ক্যামেরা চালু করুন।'};
+function show(v){visible=v;wrap.classList.toggle('visible',v&&hasImage);beam.style.opacity=v&&hasImage?'.9':'0';caption.style.opacity=v&&hasImage?'.95':'0';}
+function openHand(lm){let tips=[8,12,16,20],pips=[6,10,14,18],extended=0;for(let i=0;i<4;i++){if(lm[tips[i]].y<lm[pips[i]].y-.015)extended++}return extended>=3}
+function fist(lm){let tips=[8,12,16,20],pips=[6,10,14,18],fold=0;for(let i=0;i<4;i++){if(lm[tips[i]].y>lm[pips[i]].y-.01)fold++}return fold>=3}
+function onResults(res){
+ if(!res.multiHandLandmarks||!res.multiHandLandmarks.length){gesture.textContent='GESTURE: HAND NOT FOUND';return}
+ const lm=res.multiHandLandmarks[0],palm=lm[9],thumb=lm[4],index=lm[8];
+ const open=openHand(lm),closed=fist(lm),pinch=Math.hypot(thumb.x-index.x,thumb.y-index.y);
+ if(open){show(true);gesture.textContent='GESTURE: OPEN PALM';}
+ else if(closed){show(false);gesture.textContent='GESTURE: CLOSED FIST';}
+ else gesture.textContent='GESTURE: TRACKING';
+ // Hand horizontal movement controls gentle product rotation.
+ if(lastX!==null){let dx=palm.x-lastX;rotation=Math.max(-38,Math.min(38,rotation+dx*260));img.style.transform=`perspective(700px) rotateY(${rotation}deg) scale(${scale})`;}
+ lastX=palm.x;
+ // Pinch distance changes image scale.
+ if(prevPinch!==null){let delta=pinch-prevPinch;if(Math.abs(delta)>.006){scale=Math.max(.55,Math.min(2.35,scale+delta*2.1));img.style.transform=`perspective(700px) rotateY(${rotation}deg) scale(${scale})`;}}
+ prevPinch=pinch;
+ // position hologram a little above the detected palm; mirrored camera coordinate
+ const x=(1-palm.x)*100,y=palm.y*100;
+ wrap.style.left=x+'%';wrap.style.top=Math.max(25,Math.min(66,y-24))+'%';
+ beam.style.left=x+'%';beam.style.top=Math.max(39,Math.min(77,y+6))+'%';
+ caption.style.left=Math.max(4,Math.min(65,x-25))+'%';caption.style.top=Math.max(70,Math.min(83,y+18))+'%';
+}
+async function start(){
+ if(!hasImage){document.getElementById('status').textContent='আগে UPLOAD PRODUCT PHOTO চাপুন।';return}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});video.srcObject=stream;
+  hands=new Hands({locateFile:(file)=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`});
+  hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.65,minTrackingConfidence:.6});
+  hands.onResults(onResults);
+  camera=new Camera(video,{onFrame:async()=>{await hands.send({image:video})},width:1280,height:720});camera.start();
+  tracking.textContent='CAMERA: ON';document.getElementById('camBtn').textContent='CAMERA RUNNING';document.getElementById('start').style.display='none';
+ }catch(err){document.getElementById('status').textContent='ক্যামেরা চালু হয়নি: '+err.message+'। HTTPS-এ খুলে Camera permission দিন।';document.getElementById('start').style.display='flex'}
+}
+document.getElementById('camBtn').onclick=start;
+document.getElementById('demoBtn').onclick=()=>{if(!hasImage){document.getElementById('status').textContent='আগে একটি পণ্যের ছবি আপলোড করুন।';document.getElementById('start').style.display='flex';return}show(!visible);gesture.textContent='GESTURE: DEMO';};
+</script>
+</body></html>
